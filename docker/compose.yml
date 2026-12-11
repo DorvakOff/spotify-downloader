@@ -33,6 +33,9 @@ services:
       SYNC_INTERVAL: "${SYNC_INTERVAL:-10m}"
       SYNC_ON_START: "${SYNC_ON_START:-oui}"
       PRUNE_ORPHANS: "${PRUNE_ORPHANS:-non}"
+      # Mise a jour auto de yt-dlp avant un sync (au plus 1x / YTDLP_UPDATE_EVERY s).
+      YTDLP_AUTO_UPDATE: "${YTDLP_AUTO_UPDATE:-oui}"
+      YTDLP_UPDATE_EVERY: "${YTDLP_UPDATE_EVERY:-86400}"
       SPOTDL_FORMAT: "${SPOTDL_FORMAT:-mp3}"
       SPOTDL_BITRATE: "${SPOTDL_BITRATE:-320k}"
       SPOTDL_PROVIDERS: "${SPOTDL_PROVIDERS:-soundcloud youtube-music youtube bandcamp}"

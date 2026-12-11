@@ -48,6 +48,27 @@ if [ ! -f "$PLAYLISTS_FILE" ]; then
     exit 0
 fi
 
+# --- Mise a jour auto de yt-dlp ----------------------------------------------
+# YouTube casse regulierement les anciennes versions de yt-dlp. On le met a jour
+# au plus une fois par YTDLP_UPDATE_EVERY (defaut 24h), dans les bornes exigees
+# par spotdl (lues dans ses metadonnees). Un echec n'empeche pas le sync.
+YTDLP_AUTO_UPDATE="${YTDLP_AUTO_UPDATE:-oui}"
+YTDLP_UPDATE_EVERY="${YTDLP_UPDATE_EVERY:-86400}"
+YTDLP_STAMP="/tmp/ytdlp-updated"
+if [ "$YTDLP_AUTO_UPDATE" = "oui" ]; then
+    last=$(cat "$YTDLP_STAMP" 2>/dev/null || echo 0)
+    if [ $(( $(date +%s) - last )) -ge "$YTDLP_UPDATE_EVERY" ]; then
+        req=$(python3 -c "import importlib.metadata as m; print(next((r.split(';')[0].strip() for r in m.requires('spotdl') or [] if r.lower().startswith('yt-dlp')), 'yt-dlp[default]'))" 2>/dev/null || echo "yt-dlp[default]")
+        echo "[yt-dlp] mise a jour ($req)..."
+        if timeout 180 pip install -q --no-cache-dir --root-user-action=ignore --disable-pip-version-check -U "$req"; then
+            date +%s > "$YTDLP_STAMP"
+            echo "[yt-dlp] version $(python3 -m yt_dlp --version 2>/dev/null)"
+        else
+            echo "[yt-dlp] mise a jour echouee -- on continue avec la version actuelle"
+        fi
+    fi
+fi
+
 # downloader.py lit SPOTDL_* depuis l'environnement (base, format, sync, etc.).
 # On force le mode sync (ajout + retrait des titres retires de la playlist).
 export SPOTDL_SYNC="oui"

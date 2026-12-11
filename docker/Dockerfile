@@ -29,9 +29,12 @@ COPY bin/requirements.txt /app/bin/requirements.txt
 COPY docker/requirements-api.txt /app/docker/requirements-api.txt
 RUN pip install --no-cache-dir -r /app/bin/requirements.txt \
     && pip install --no-cache-dir -r /app/docker/requirements-api.txt \
-    && pip install --no-cache-dir spotdl
+    && pip install --no-cache-dir spotdl \
+    && pip install --no-cache-dir -U "yt-dlp[default]"
+# yt-dlp a jour (+ yt-dlp-ejs via [default]) : spotdl epingle une version
+# ancienne dont le solveur JS YouTube casse (Deno: addOnDisposeCallback).
 
-# Deno pour le client YouTube de spotdl (installe dans ~/.spotdl).
+# Deno pour le client YouTube de spotdl (installe dans ~/.config/spotdl).
 RUN python3 -m spotdl --download-deno || true
 
 # Code applicatif.
