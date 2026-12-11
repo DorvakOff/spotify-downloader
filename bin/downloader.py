@@ -131,7 +131,15 @@ def progress_bar(done: int, total: int, start_ts: float | None = None, width: in
 #  Dependances : spotdl, Deno, ffmpeg
 # ===========================================================================
 def _spotdl_dir() -> Path:
-    return Path.home() / ".spotdl"
+    """Dossier ou spotdl range Deno/ffmpeg (meme logique que
+    spotdl.utils.config.get_spotdl_path) : sous Linux ~/.config/spotdl
+    (XDG) sinon l'ancien ~/.spotdl ; sous Windows ~/.spotdl."""
+    legacy = Path.home() / ".spotdl"
+    if sys.platform.startswith("linux"):
+        xdg = Path.home() / ".config" / "spotdl"
+        if xdg.exists() or not legacy.exists():
+            return xdg
+    return legacy
 
 
 def _ffmpeg_path() -> str:
@@ -381,6 +389,17 @@ def run_spotdl(action: str, url: str, cfg: dict, base: Path, log_fh,
                 sys.stdout.write("\r\033[2K")
                 print(f"  {C.BADGE_ERR} ERR  {C.RESET} {t}")
                 _redraw(); continue
+            # Echec silencieux de spotdl (metadonnees Spotify, session, reseau...) :
+            # "Artiste - Titre generated an exception: Could not get album info"
+            mx = re.search(r"^(.+?)\s+generated an exception:\s*(.*)$", line)
+            if mx:
+                t = mx.group(1).strip()
+                if t not in failed:
+                    failed.append(t); done += 1
+                    sys.stdout.write("\r\033[2K")
+                    print(f"  {C.BADGE_ERR} ERR  {C.RESET} {t}  {C.GREY}({mx.group(2)[:40]}){C.RESET}")
+                    _redraw()
+                continue
         proc.wait()
     except KeyboardInterrupt:
         # Ctrl+C : on arrete spotdl proprement, sans trace rouge Python.
