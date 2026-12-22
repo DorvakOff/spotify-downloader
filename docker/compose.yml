@@ -9,6 +9,9 @@
 # La bibliotheque musicale est dans le volume ./musique (ou MUSIC_DIR du .env).
 # Edite ./config/playlists.txt pour choisir les playlists suivies.
 
+# Nom du projet Compose (sinon Docker prend le nom du dossier : "docker").
+name: spotify-downloader
+
 services:
   downloader:
     build:
